@@ -7,7 +7,7 @@ on:
       - "go.mod"
       - "go.sum"
       - ".declscope*.yaml"
-      - "scripts/fetch-voicevox-header.py"
+      - "third_party/voicevox_core/**"
       - ".github/workflows/lint.yml"
   push:
     branches: [main]
@@ -16,7 +16,7 @@ on:
       - "go.mod"
       - "go.sum"
       - ".declscope*.yaml"
-      - "scripts/fetch-voicevox-header.py"
+      - "third_party/voicevox_core/**"
       - ".github/workflows/lint.yml"
 
 jobs:
@@ -29,11 +29,9 @@ jobs:
         with:
           go-version-file: go.mod
 
-      # cgo パッケージ(voicevox)を型チェックするためにヘッダだけ取得する
-      - name: voicevox_core.h を取得
-        run: |
-          python3 scripts/fetch-voicevox-header.py "$RUNNER_TEMP/voicevox"
-          echo "CGO_CFLAGS=-I$RUNNER_TEMP/voicevox" >> "$GITHUB_ENV"
+      # cgo パッケージ(voicevox)を型チェックするため、同梱のヘッダを参照させる
+      - name: voicevox_core.h のパスを設定
+        run: echo "CGO_CFLAGS=-I$GITHUB_WORKSPACE/third_party/voicevox_core" >> "$GITHUB_ENV"
 
       - name: declscope
         run: go tool declscope ./...

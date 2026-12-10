@@ -357,8 +357,9 @@ func getVoiceVoxFileFromLibrary(
 	query.SpeedScale = float32(speed) / 100.0
 	query.IntonationScale = float32(intonation) / 100.0
 
-	ttsOptions := voicevoxcorego.NewVoicevoxTtsOptions(false, true)
-	result, err := core.Tts(text, 1, ttsOptions)
+	// 声の調整を反映させるため、Tts ではなく調整済みの AudioQuery から合成する
+	synthesisOpts := voicevoxcorego.NewVoicevoxSynthesisOptions(true)
+	result, err := core.Synthesis(query, speakerIDInt, synthesisOpts)
 	if err != nil {
 		return "", fmt.Errorf("failed to synthesize audio: %w", err)
 	}
